@@ -369,6 +369,7 @@ export class ChatGPTApi implements LLMApi {
                 content: string;
                 tool_calls: ChatMessageTool[];
                 reasoning_content: string | null;
+                reasoning?: string | null;
               };
             }>;
 
@@ -394,7 +395,10 @@ export class ChatGPTApi implements LLMApi {
               }
             }
 
-            const reasoning = choices[0]?.delta?.reasoning_content;
+            // Newer vLLM builds (e.g. the Qwen4 image) send thinking as `reasoning`.
+            const reasoning =
+              choices[0]?.delta?.reasoning_content ??
+              choices[0]?.delta?.reasoning;
             const content = choices[0]?.delta?.content;
 
             // Skip if both content and reasoning_content are empty or null
