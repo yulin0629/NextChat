@@ -1,24 +1,29 @@
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
 // The chat store pulls in MCP (server-only), UI and the network client; stub those edges.
-jest.mock("nanoid", () => {
+jest.unstable_mockModule("nanoid", () => {
   let n = 0;
   return { nanoid: () => `id-${n++}` };
 });
-jest.mock("../app/mcp/actions", () => ({
+jest.unstable_mockModule("../app/mcp/actions", () => ({
   executeMcpAction: jest.fn(),
   getAllTools: jest.fn(async () => []),
   isMcpEnabled: jest.fn(async () => false),
 }));
-jest.mock("../app/components/ui-lib", () => ({ showToast: jest.fn() }));
-const chat = jest.fn();
-jest.mock("../app/client/api", () => ({
+jest.unstable_mockModule("../app/components/ui-lib", () => ({ showToast: jest.fn() }));
+const chat = jest.fn<(options: any) => void>();
+jest.unstable_mockModule("../app/client/api", () => ({
   getClientApi: () => ({ llm: { chat } }),
   getHeaders: () => ({}),
+  // ESM needs every name the store modules import (app/store/update.ts imports ClientApi).
+  ClientApi: class {},
 }));
 
-import { useChatStore } from "../app/store/chat";
-import { useAccessStore } from "../app/store/access";
-import { createEmptyMask } from "../app/store/mask";
-import { createMessage } from "../app/store/chat";
+const { useChatStore } = await import("../app/store/chat");
+const { useAccessStore } = await import("../app/store/access");
+const { createEmptyMask } = await import("../app/store/mask");
+const { createMessage } = await import("../app/store/chat");
 
 const LONG = "word ".repeat(80);
 

@@ -1,20 +1,23 @@
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
 // What the client sends for a model, depending on how it counts as a vision model.
-jest.mock("nanoid", () => ({ nanoid: () => "id" }));
+jest.unstable_mockModule("nanoid", () => ({ nanoid: () => "id" }));
 const access = { visionModels: "", useCustomConfig: false, openaiUrl: "" };
-jest.mock("@/app/store", () => ({
+jest.unstable_mockModule("@/app/store", () => ({
   useAccessStore: { getState: () => access },
   useAppConfig: { getState: () => ({ modelConfig: { max_tokens: 4000, temperature: 0.5, top_p: 1 } }) },
   useChatStore: { getState: () => ({ currentSession: () => ({ mask: { modelConfig: {}, plugin: [] } }) }) },
   usePluginStore: { getState: () => ({ getAsTools: () => [[], {}] }) },
   ChatMessageTool: {},
 }));
-jest.mock("@/app/utils/stream", () => ({ fetch: jest.fn() }));
-jest.mock("@/app/components/ui-lib", () => ({ showToast: jest.fn() }));
-jest.mock("@/app/locales", () => ({ __esModule: true, default: { Error: {} } }));
-jest.mock("../app/client/api", () => ({ getHeaders: () => ({}) }));
+jest.unstable_mockModule("@/app/utils/stream", () => ({ fetch: jest.fn() }));
+jest.unstable_mockModule("@/app/components/ui-lib", () => ({ showToast: jest.fn() }));
+jest.unstable_mockModule("@/app/locales", () => ({ __esModule: true, default: { Error: {} } }));
+jest.unstable_mockModule("../app/client/api", () => ({ getHeaders: () => ({}) }));
 
-import { fetch as sendMock } from "@/app/utils/stream";
-import { ChatGPTApi } from "../app/client/platforms/openai";
+const { fetch: sendMock } = await import("@/app/utils/stream");
+const { ChatGPTApi } = await import("../app/client/platforms/openai");
 
 async function sentPayload(model: string) {
   const send = sendMock as jest.Mock;

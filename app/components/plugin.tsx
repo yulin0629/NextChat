@@ -1,5 +1,6 @@
 import { useDebouncedCallback } from "use-debounce";
-import OpenAPIClientAxios from "openapi-client-axios";
+// Named import: the package is CommonJS, and under native ESM (jest) its default import is the exports object.
+import { OpenAPIClientAxios } from "openapi-client-axios";
 import yaml from "js-yaml";
 import { PLUGINS_REPO_URL } from "../constant";
 import { IconButton } from "./button";

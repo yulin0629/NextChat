@@ -1,4 +1,5 @@
-import OpenAPIClientAxios from "openapi-client-axios";
+// Named import: the package is CommonJS, and under native ESM (jest) its default import is the exports object.
+import { OpenAPIClientAxios } from "openapi-client-axios";
 import { ACCESS_CODE_PREFIX, StoreKey } from "../constant";
 import { nanoid } from "nanoid";
 import { createPersistStore } from "../utils/store";

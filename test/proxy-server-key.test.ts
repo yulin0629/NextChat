@@ -1,6 +1,9 @@
 /**
  * @jest-environment node
  */
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
 import { NextRequest } from "next/server";
 import { canUseServerKey, handle, isServerUpstream } from "../app/api/proxy";
 
@@ -132,8 +135,8 @@ describe("proxy handle only sends the system key to BASE_URL", () => {
     // access codes are read once at module load
     process.env.CODE = CODE;
     let codeHandle = handle;
-    jest.isolateModules(() => {
-      codeHandle = require("../app/api/proxy").handle;
+    await jest.isolateModulesAsync(async () => {
+      codeHandle = (await import("../app/api/proxy")).handle;
     });
     const denied = await call("https://sub2api.example.com", "", codeHandle);
     expect(denied.status).toBe(401);

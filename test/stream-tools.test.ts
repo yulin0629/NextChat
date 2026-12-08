@@ -1,13 +1,16 @@
-jest.mock("../app/utils", () => ({ getTimeoutMSByModel: () => 60000 }));
-jest.mock("../app/locales", () => ({ __esModule: true, default: {} }));
-jest.mock("../app/utils/stream", () => ({ fetch: jest.fn() }));
-jest.mock("@fortaine/fetch-event-source", () => ({
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
+jest.unstable_mockModule("../app/utils", () => ({ getTimeoutMSByModel: () => 60000 }));
+jest.unstable_mockModule("../app/locales", () => ({ __esModule: true, default: {} }));
+jest.unstable_mockModule("../app/utils/stream", () => ({ fetch: jest.fn() }));
+jest.unstable_mockModule("@fortaine/fetch-event-source", () => ({
   EventStreamContentType: "text/event-stream",
   fetchEventSource: jest.fn(),
 }));
 
-import { fetchEventSource } from "@fortaine/fetch-event-source";
-import { stream, streamWithThink } from "../app/utils/chat";
+const { fetchEventSource } = await import("@fortaine/fetch-event-source");
+const { stream, streamWithThink } = await import("../app/utils/chat");
 
 const tools = [{ type: "function", function: { name: "search_web" } }];
 

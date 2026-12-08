@@ -1,11 +1,14 @@
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
 // app/utils pulls in the whole store/UI graph; only showPlugins is under test.
-jest.mock("../app/store", () => ({ useAccessStore: { getState: () => ({}) } }));
-jest.mock("../app/components/ui-lib", () => ({ showToast: jest.fn() }));
-jest.mock("../app/locales", () => ({ __esModule: true, default: {} }));
-jest.mock("../app/utils/stream", () => ({ fetch: jest.fn() }));
+jest.unstable_mockModule("../app/store", () => ({ useAccessStore: { getState: () => ({}) } }));
+jest.unstable_mockModule("../app/components/ui-lib", () => ({ showToast: jest.fn() }));
+jest.unstable_mockModule("../app/locales", () => ({ __esModule: true, default: {} }));
+jest.unstable_mockModule("../app/utils/stream", () => ({ fetch: jest.fn() }));
 
-import { ServiceProvider } from "../app/constant";
-import { showPlugins } from "../app/utils";
+const { ServiceProvider } = await import("../app/constant");
+const { showPlugins } = await import("../app/utils");
 
 describe("showPlugins", () => {
   test("shows the tool button for a custom model's own provider name", () => {

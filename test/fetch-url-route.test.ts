@@ -1,6 +1,9 @@
 /**
  * @jest-environment node
  */
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
 import { NextRequest } from "next/server";
 import { POST } from "../app/api/fetch/route";
 import { htmlToText } from "../app/utils/html-to-text";

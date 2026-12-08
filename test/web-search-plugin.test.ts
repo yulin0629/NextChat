@@ -1,20 +1,23 @@
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
 // app/utils and the access store pull in the whole store/UI graph; the plugin store needs little of it.
-jest.mock("../app/utils", () => ({
+jest.unstable_mockModule("../app/utils", () => ({
   adapter: jest.fn(),
   getOperationId: (o: { operationId?: string }) => o.operationId,
   safeLocalStorage: () => window.localStorage,
 }));
-jest.mock("../app/store/access", () => ({
+jest.unstable_mockModule("../app/store/access", () => ({
   useAccessStore: { getState: () => ({}) },
 }));
 // the deployed web build, not the desktop app
-jest.mock("../app/config/client", () => ({
+jest.unstable_mockModule("../app/config/client", () => ({
   getClientConfig: () => ({ isApp: false }),
 }));
-jest.mock("nanoid", () => ({ nanoid: () => "test-id" }));
+jest.unstable_mockModule("nanoid", () => ({ nanoid: () => "test-id" }));
 
-import { WEB_SEARCH_PLUGIN_ID } from "../app/utils/web-search-tool";
-import { FunctionToolService, usePluginStore } from "../app/store/plugin";
+const { WEB_SEARCH_PLUGIN_ID } = await import("../app/utils/web-search-tool");
+const { FunctionToolService, usePluginStore } = await import("../app/store/plugin");
 
 describe("built-in web search plugin", () => {
   beforeAll(async () => {

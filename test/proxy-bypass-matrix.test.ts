@@ -1,6 +1,9 @@
 /**
  * @jest-environment node
  */
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
 // Bypass matrix from the security review of the server key fix. Only the
 // "normal:" rows may receive the system key, and only on BASE_URL.
 import { NextRequest } from "next/server";

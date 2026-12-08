@@ -1,15 +1,18 @@
 /**
  * @jest-environment node
  */
-jest.mock("../app/api/auth", () => ({ auth: () => ({ error: false }) }));
-jest.mock("../app/api/common", () => ({
+// Jest 29 caches @jest/globals from jest.setup.ts, which would resolve mock paths from there.
+import type { jest as JestGlobal } from "@jest/globals";
+const jest = import.meta.jest as unknown as typeof JestGlobal;
+jest.unstable_mockModule("../app/api/auth", () => ({ auth: () => ({ error: false }) }));
+jest.unstable_mockModule("../app/api/common", () => ({
   requestOpenai: jest.fn(async () => new Response("{}", { status: 200 })),
 }));
 
-import { NextRequest } from "next/server";
-import { handle } from "../app/api/openai";
-import { parseSub2ApiUsage } from "../app/utils/sub2api-usage";
-import { requestOpenai as requestOpenaiMock } from "../app/api/common";
+const { NextRequest } = await import("next/server");
+const { handle } = await import("../app/api/openai");
+const { parseSub2ApiUsage } = await import("../app/utils/sub2api-usage");
+const { requestOpenai: requestOpenaiMock } = await import("../app/api/common");
 
 const requestOpenai = requestOpenaiMock as jest.Mock;
 
